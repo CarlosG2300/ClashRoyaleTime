@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClashRoyaleTime</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Colores de fondo y progreso actualizados
+                        'cr-dark-blue-bg': '#0A192F', // Azul Oscuro para el fondo (inicio del gradiente)
+                        'cr-progress-completed': '#0F3D8C', // Azul Oscuro para progreso COMPLETO
+                        // ROJO CLÁSICO AJUSTADO: Usamos un rojo más brillante para evitar el tono rosado.
+                        'cr-progress-remaining': '#FF0000', // Rojo vibrante puro
+                        // NUEVO COLOR INTERMEDIO: Púrpura oscuro para mantener la saturación en la mezcla
+                        'cr-mid-blend': '#4D103F', 
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+    /* Estilos generales y transiciones */
+    .transition-colors-300 {
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Estilo para el switch/toggle */
+    .toggle-switch {
+        width: 50px;
+        height: 28px;
+        background-color: #4B5563; /* Gris */
+        border-radius: 9999px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .toggle-switch.on {
+        background-color: #2563EB; /* Azul si está activo */
+    }
+
+    .toggle-switch.on .toggle-switch-circle {
+        transform: translateX(22px);
+        }
+
+    .dark-mode {
+        width: 120px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        border-radius: 999px;
+        background-color: #DFDEDE;
+        cursor: pointer;
+        transition: background-color 0.5s ease;
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 1000;
+}
+
+body.dark-active .dark-mode {
+    background-color: #2C2C2E;
+}
+
+.dark-mode .circle{
+    width: 40%;
+    height: 80%;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    background-color: white;
+    transform: translateX(10%);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.5s ease, background-color 0.5s ease;
+}
+
+body.dark-active .circle{
+    transform: translateX(140%);
+    background-color: #2A2A2C;
+}
+
+.dark-mode .circle ion-icon{
+    width: 70%;
+    height: 70%;
+    position: absolute;
+    transition: transform 0.5s ease;
+}
+
+.dark-mode .circle .moon{
+    color: white;
+    transform: translateY(-120%);
+}
+
+body.dark-active .circle .moon{
+    transform: translateX(0);
+}
+
+.dark-mode .circle .sun{
+    color: #FCDE5B;
+}
+
+body.dark-active .circle .sun{
+    transform: translateY(120%);
+}
+
+.toggle-switch {
+    width: 50px;
+    height: 28px;
+    background-color: #4B5563;
+    border-radius: 9999px;
+    position: relative;
+    cursor: pointer;
+}
+
+.toggle-switch.on {
+    background-color: #2563EB;
+}
+
+.toggle-switch-circle {
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 9999px;
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    transition: transform 0.3s ease;
+}
+
+.toggle-switch.on .toggle-switch-circle {
+    transform: translateX(22px);
+}
+
+.dark .text-adaptive { color: #FFFFFF; }
+.light .text-adaptive { color: #000000; }
+
+.cr-logo {
+    filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+}
+
+.light .cr-logo {
+    filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.2));
+}
+
+#app-container {
+    transition: background-color 0.25s ease, background-image 0.25s ease;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh; /* 🔹 Ocupa toda la pantalla inicial */
+}
+
+body.dark-active #app-container {
+    background-image: none !important;
+    background-color: #000000 !important;
+}
+
+body.dark-active .text-adaptive {
+    color: #FFFFFF !important;
+}
+
+/* ⭐ Sección extendida con azul oscuro */
+#extended-section {
+    height: 25vh; /* 🔹 Altura reducida al 25% */
+    background-color: #0A192F !important;
+    padding: 40px;
+    border-top: 2px solid #555;
+}
+#extended-section p {
+    font-size: 1rem;
+    color: #f1f5f9;
+    margin-bottom: 16px;
+}
+#extended-section h2 {
+    color: white;
+}
+</style>
+
+</head>
+
+<body class="transition-colors-300 min-h-screen w-screen overflow-auto font-sans">
+
+<div id="app-container" class="transition-colors-300 h-full flex flex-col lg:flex-row items-center justify-center relative 
+            dark:bg-gradient-to-br dark:from-cr-dark-blue-bg dark:via-cr-mid-blend dark:to-cr-progress-remaining
+            light:bg-white">
+
+        
+        <div class="absolute top-4 right-4 flex space-x-4 z-10">
+            <div class="flex flex-col items-center">
+                <label id="ad-label" class="text-xs transition-colors-300 text-adaptive mb-1">Ads</label>
+                <div id="ad-toggle" class="toggle-switch transition-all on">
+                    <div class="toggle-switch-circle"></div>
+                </div>
+            </div>
+        </div>
+
+        
+        
+        <div id="ad-left" class="ad-panel hidden lg:flex flex-col items-center justify-center p-4 w-32 h-3/4 absolute left-0 top-1/2 transform -translate-y-1/2 rounded-r-lg shadow-xl dark:bg-slate-800 bg-gray-200 transition-colors-300">
+            <p id="ad-text-left" class="text-center text-sm font-semibold text-gray-400 dark:text-gray-300 light:text-black transition-colors-300">PUBLICIDAD</p>
+            <p class="text-center text-xs text-gray-500 dark:text-gray-400 light:text-gray-700 mt-2 transition-colors-300">¡Descarga la nueva app!</p>
+        </div>
+
+        
+        <div class="flex flex-col items-center p-8 z-10 w-11/12 md:w-3/4 lg:w-1/2 max-w-2xl transition-colors-300 transform -translate-y-8">
+            
+            <div class="flex items-center justify-center space-x-6 mb-10">
+                
+                <img src="Imagenes/1.png" alt="Icono pequeño" class="cr-logo w-6 h-6 md:w-32 md:h-16 object-contain"/>
+
+                <style>
+                /* Evita que el título "Clash Royale" se divida en dos líneas */
+                .text-5xl.font-extrabold {
+                    white-space: nowrap;
+                }
+                </style>
+
+                <style>
+                /* Neon title styles */
+                .neon-title { white-space: nowrap; display:inline-block; font-weight:800; letter-spacing:-0.5px; }
+                .neon-title .word { position:relative; display:inline-block; padding:0 8px; color:#fff; }
+
+                /* Blue neon de "Clash" */
+                .neon-blue {
+                    color:#cfefff;
+                    text-shadow:
+                        0 0 4px #a6e0ff,
+                        0 0 10px #4db0ff,
+                        0 0 20px #0f3d8c,
+                        0 0 36px rgba(15,61,140,0.9);
+                }
+                /* Red neon de "Royale" */
+                .neon-red {
+                    color:#ffd6d6;
+                    text-shadow:
+                        0 0 4px #ff8b8b,
+                        0 0 10px #ff3b3b,
+                        0 0 20px #b30000,
+                        0 0 36px rgba(179,0,0,0.9);
+                }
+
+                .neon-title .word::after{
+                    content:'';
+                    position:absolute;
+                    inset:0;
+                    z-index:-1;
+                    border-radius:6px;
+                    filter:blur(12px);
+                    opacity:.85;
+                    transition:opacity .25s ease, transform .25s ease;
+                }
+                .neon-blue::after{
+                    background: radial-gradient(circle at 30% 25%, rgba(77,176,255,0.55), rgba(15,61,140,0.12) 40%, transparent 60%);
+                }
+                .neon-red::after{
+                    background: radial-gradient(circle at 70% 75%, rgba(255,77,77,0.55), rgba(179,0,0,0.12) 40%, transparent 60%);
+                }
+
+                @keyframes neonPulse {
+                    0%,100% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.6)); transform:translateZ(0); }
+                    50%    { filter: drop-shadow(0 0 18px rgba(255,255,255,0.85)); transform:translateY(-1px); }
+                }
+                .neon-title .word { animation: neonPulse 2.8s ease-in-out infinite; }
+
+                .neon-title { font-size: 3.5rem; line-height: 1; } /* ~56px */
+                @media (min-width:768px){
+                    .neon-title { font-size: 4.5rem; } /* ~72px */
+                }
+                @media (min-width:1024px){
+                    .neon-title { font-size: 6rem; } /* ~96px */
+                }
+                </style>
+
+                <h1 class="text-5xl md:text-5xl font-extrabold transition-colors-300 text-adaptive neon-title">
+                    <span class="word neon-blue">Clash</span>
+                    <span class="word neon-red">Royale</span>
+                </h1>
+                
+                <img id="logo-shape" src="Imagenes/Logo-Clash Royale.png" 
+                    alt="Clash Royale Icono" 
+                    class="cr-logo w-16 h-16 lg:w-32 lg:h-32 rounded-full transition-all duration-300 object-cover cursor-pointer">
+            </div>
+
+            <h1 id="main-title" class="text-xl md:text-3xl font-extrabold mb-8 text-center transition-colors-300 text-adaptive">
+                LANZAMIENTO PRÓXIMA TEMPORADA
+            </h1>
+            
+            
+            <div id="countdown-timer" class="flex justify-center space-x-2 md:space-x-6 text-center transition-colors-300 text-adaptive">
+                
+                <div class="group p-3 md:p-5 rounded-lg bg-transparent w-28 md:w-36 transition-colors-300 shadow-md relative flex flex-col items-center justify-center overflow-hidden">
+                    <img src="Imagenes/Golem.png" alt="Icono Días" class="absolute inset-0 m-auto w-full h-40 md:h-52 object-contain object-center opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none transform transition-transform duration-300 group-hover:scale-125">
+                    
+                    <span id="days" class="block text-4xl font-bold z-20 text-white drop-shadow-lg transform transition-transform duration-300 group-hover:scale-110">00</span>
+                    <span class="block text-sm mt-1 z-20 text-white/80 drop-shadow-md transform transition-transform duration-300 group-hover:scale-105">DÍAS</span>
+                </div>
+                
+                <div class="group p-3 md:p-5 rounded-lg bg-transparent w-28 md:w-36 transition-colors-300 shadow-md relative flex flex-col items-center justify-center overflow-hidden">
+                    <img src="Imagenes/6Chispas.png" alt="Icono Horas" class="absolute inset-0 m-auto w-full h-40 md:h-52 object-cover object-center opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none transform transition-transform duration-300 group-hover:scale-125">
+                    
+                    <span id="hours" class="block text-4xl font-bold z-20 text-white drop-shadow-lg transform transition-transform duration-300 group-hover:scale-110">00</span>
+                    <span class="block text-sm mt-1 z-20 text-white/80 drop-shadow-md transform transition-transform duration-300 group-hover:scale-105">HORAS</span>
+                </div>
+
+                <div class="group p-3 md:p-5 rounded-lg bg-transparent w-28 md:w-36 transition-colors-300 shadow-md relative flex flex-col items-center justify-center overflow-hidden">
+                    <img src="Imagenes/4Monta.png" alt="Icono Minutos" class="absolute inset-0 m-auto w-full h-40 md:h-52 object-cover object-center opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none transform transition-transform duration-300 group-hover:scale-125">
+
+                    <span id="minutes" class="block text-4xl font-bold z-20 text-white drop-shadow-lg transform transition-transform duration-300 group-hover:scale-110">00</span>
+                    <span class="block text-sm mt-1 z-20 text-white/80 drop-shadow-md transform transition-transform duration-300 group-hover:scale-105">MINUTOS</span>
+                </div>
+
+                <div class="group p-3 md:p-5 rounded-lg bg-transparent w-28 md:w-36 transition-colors-300 shadow-md relative flex flex-col items-center justify-center overflow-hidden">
+                    <img src="Imagenes/1Larry.png" alt="Icono Segundos" class="absolute inset-0 m-auto w-full h-40 md:h-52 object-cover object-center opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none transform transition-transform duration-300 group-hover:scale-125">
+
+                    <span id="seconds" class="block text-4xl font-bold z-20 text-white drop-shadow-lg transform transition-transform duration-300 group-hover:scale-110">00</span>
+                    <span class="block text-sm mt-1 z-20 text-white/80 drop-shadow-md transform transition-transform duration-300 group-hover:scale-105">SEGUNDOS</span>
+                </div>
+            </div>
+
+            
+            <p id="progress-title" class="mt-8 mb-3 text-sm md:text-lg font-semibold transition-colors-300 text-adaptive">
+                Progreso de la Temporada Actual
+            </p>
+
+            
+<div class="w-full h-8 dark:bg-slate-700 bg-gray-200 rounded-full shadow-inner overflow-hidden transition-colors-300">
+                <div id="progress-bar" class="h-full rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+            </div>
+            <p id="progress-text" class="mt-2 text-sm transition-colors-300 text-adaptive">0% Completado</p>
+            
+        </div>
+
+        
+        <div id="ad-right" class="ad-panel hidden lg:flex flex-col items-center justify-center p-4 w-32 h-3/4 absolute right-0 top-1/2 transform -translate-y-1/2 rounded-l-lg shadow-xl dark:bg-slate-800 bg-gray-200 transition-colors-300">
+            <p id="ad-text-right" class="text-center text-sm font-semibold text-gray-400 dark:text-gray-300 light:text-black transition-colors-300">PUBLICIDAD</p>
+            <p class="text-center text-xs text-gray-500 dark:text-gray-400 light:text-gray-700 mt-2 transition-colors-300">¡Juega ahora!</p>
+        </div>
+
+        <div class="absolute bottom-4 w-full text-center text-xs text-gray-500 dark:text-gray-400 light:text-gray-700 transition-colors-300 z-10 p-2">
+            <p>(Contador no oficial de Clash Royale)</p>
+            <p>(Clash Royale es marca registrada de Supercell)</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Variables globales del DOM
+        const appContainer = document.getElementById('app-container');
+        const themeToggle = document.getElementById('theme-toggle');
+        const adToggle = document.getElementById('ad-toggle');
+        const ads = [document.getElementById('ad-left'), document.getElementById('ad-right')];
+        const elementsToColor = document.querySelectorAll('.text-adaptive, #main-title, #progress-title, #progress-text, #ad-text-left, #ad-text-right, #theme-label, #ad-label');
+
+        // --- Configuración de la Cuenta Regresiva y Progreso ---
+        
+        // La próxima temporada comienza el 1 de diciembre de 2025 a las 08:00:00 UTC (8 AM)
+        const TARGET_DATE = new Date('2025-12-01T08:00:00Z').getTime(); 
+        
+        // Suponemos que la temporada actual comenzó hace 30 días, el 1 de Nov
+        const START_DATE = new Date('2025-11-01T08:00:00Z').getTime(); 
+        
+        // Duración total de la temporada en milisegundos (aproximadamente 30 días)
+        const SEASON_DURATION_MS = TARGET_DATE - START_DATE;
+
+
+        // Función para actualizar el contador
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = TARGET_DATE - now;
+            
+            // Cálculos de tiempo
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Actualizar el DOM
+            const pad = (n) => n.toString().padStart(2, '0');
+            
+            if (distance > 0) {
+                // El elemento #days sigue siendo el contenedor del número.
+                document.getElementById('days').textContent = pad(days);
+                document.getElementById('hours').textContent = pad(hours);
+                document.getElementById('minutes').textContent = pad(minutes);
+                document.getElementById('seconds').textContent = pad(seconds);
+            } else {
+                // Si el contador termina
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                document.getElementById('main-title').textContent = '¡LA NUEVA TEMPORADA HA LLEGADO!';
+                clearInterval(countdownInterval); // Detener el intervalo si es necesario
+            }
+        }
+
+        // Función para actualizar la barra de progreso
+        function updateProgressBar() {
+            const now = new Date().getTime();
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+
+            // Tiempo transcurrido desde el inicio de la temporada
+            const elapsedTime = now - START_DATE;
+            
+            // Porcentaje completado (asegura que no sea menos de 0 ni más de 100)
+            let percentage = Math.min(100, Math.max(0, (elapsedTime / SEASON_DURATION_MS) * 100));
+
+            // Actualizar la barra y el texto
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `${percentage.toFixed(2)}% Completado`;
+
+            // COLORES ACTUALIZADOS: 
+            let completedColor = '#0F3D8C'; 
+            let remainingColor = '#FF0000'; 
+
+            // Usamos un gradiente lineal en el contenedor padre para simular los dos colores
+            const parentDiv = progressBar.parentElement;
+            parentDiv.style.backgroundImage = `linear-gradient(to right, ${completedColor} 0%, ${completedColor} ${percentage}%, ${remainingColor} ${percentage}%, ${remainingColor} 100%)`;
+        }
+
+        function toggleTheme() {
+            const isOn = themeToggle && themeToggle.classList.contains('on');
+
+            // Helper: desactivar/ restaurar transiciones en elementos
+            function disableTransitions(els) {
+                const prev = [];
+                els.forEach((el, i) => {
+                    if (!el) { prev[i] = null; return; }
+                    prev[i] = el.style.transition;
+                    el.style.transition = 'none';
+                });
+                return prev;
+            }
+            function restoreTransitions(els, prev) {
+                els.forEach((el, i) => {
+                    if (!el) return;
+                    el.style.transition = prev[i] || '';
+                });
+            }
+
+            if (!themeToggle) return;
+
+            if (isOn) {
+                // Cambiar a "apagado" => fondo negro único, forzar textos blancos
+                themeToggle.classList.remove('on');
+
+                // Desactivar transiciones para evitar cualquier interpolación visual
+                const elementsArray = [appContainer, ...Array.from(elementsToColor)];
+                const prev = disableTransitions(elementsArray);
+
+
+                // Forzar reflow para que el cambio se aplique inmediatamente
+                void appContainer.offsetWidth;
+
+                // Restaurar transiciones al estado CSS después de un tick corto
+                setTimeout(() => restoreTransitions(elementsArray, prev), 50);
+            } else {
+                // Volver a activar => restaurar estado original (modo oscuro por defecto)
+                themeToggle.classList.add('on');
+
+                // Desactivar transiciones mientras restablecemos clases/estilos
+                const elementsArray = [appContainer, ...Array.from(elementsToColor)];
+                const prev = disableTransitions(elementsArray);
+
+                // Quitar la marca de fondo negro y permitir que las clases CSS manejen el fondo otra vez
+                appContainer.classList.remove('forced-black-bg');
+                appContainer.classList.add('dark');
+                appContainer.classList.remove('light');
+                appContainer.style.background = '';
+
+                // Limpiar estilos inline de color para que vuelvan a aplicarse las reglas CSS (.dark/.light)
+                elementsToColor.forEach(el => { if (el) el.style.color = ''; });
+
+                // Forzar reflow y luego restaurar transiciones (pequeña espera para que el CSS calcule el nuevo fondo)
+                void appContainer.offsetWidth;
+                setTimeout(() => restoreTransitions(elementsArray, prev), 80);
+            }
+        }
+
+        // Alternar Visibilidad de Anuncios
+        function toggleAds() {
+            const adsAreOn = adToggle.classList.contains('on');
+            if (adsAreOn) {
+                // Desactivar Ads
+                ads.forEach(ad => {
+                    ad.classList.add('hidden');
+                    ad.classList.remove('lg:flex'); 
+                }); 
+                adToggle.classList.remove('on');
+            } else {
+                // Activar Ads
+                ads.forEach(ad => {
+                    ad.classList.remove('hidden');
+                    ad.classList.add('lg:flex'); 
+                }); 
+                adToggle.classList.add('on');
+            }
+        }
+
+        // Event Listeners para los switches
+        if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+        adToggle.addEventListener('click', toggleAds);
+        // --- Inicialización ---
+
+        // Iniciar el contador y la barra de progreso inmediatamente
+        updateCountdown();
+        updateProgressBar();
+        
+        // Actualizar el contador cada segundo
+        const countdownInterval = setInterval(updateCountdown, 1000);
+        
+        // Actualizar la barra de progreso más lentamente (cada 10 segundos es suficiente)
+        setInterval(updateProgressBar, 10000); 
+
+        // Configuración inicial: Asegurar el modo oscuro por defecto y los ads activos
+        if (!appContainer.classList.contains('dark')) {
+            appContainer.classList.add('dark');
+        }
+        if (!adToggle.classList.contains('on')) {
+             adToggle.classList.add('on');
+        }
+        ads.forEach(ad => ad.classList.remove('hidden')); // Mostrar ads al inicio
+        ads.forEach(ad => ad.classList.add('lg:flex')); // Asegurar que lg:flex esté presente si ads están 'on'
+    </script>
+
+<style>
+html, body {
+  background-color: #000000;
+  transition: none !important;
+  min-height: 100%;
+  overflow-x: hidden !important;
+}
+
+#app-container.forced-black-bg,
+body.dark-active #app-container {
+  background-image: none !important;
+  background-color: #000000 !important;
+}
+</style>
+
+<!-- SWITCH -->
+<div class="dark-mode" id="background-switch" aria-label="Switch fondo">
+     <div class="circle" role="button" tabindex="0">
+          <ion-icon class="sun" name="sunny"></ion-icon>
+          <ion-icon class="moon" name="moon"></ion-icon>
+     </div>
+</div>
+
+<!-- ⭐ SECCIÓN EXTENDIDA -->
+<div id="extended-section">
+    <h2 class="text-xl font-bold mb-4">Creada por: Carlos Antonio Graterol Accio</h2>
+    <h2 class="text-xl font-bold mb-1">Contactos:</h2>
+    <p>WhatsApp — +58 412-8316791</p>
+    <p>Correo — carlosantoniograterol@gmail.com</p>
+    <p>GRACIAS POR VISITAR LA WEB 😎 SALUDOS </p>
+</div>
+
+<!-- Iconos -->
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+<script>
+document.getElementById('background-switch').addEventListener('click', function () {
+    document.body.classList.toggle('dark-active');
+});
+</script>
+
+</body>
+</html>
